@@ -10,6 +10,10 @@
           "password": "Contraseña",
           "scan_interval": "Intervalo de actualización (segundos)",
           "timeout": "Tiempo de espera de solicitud (segundos)"
+        },
+        "data_description": {
+          "scan_interval": "Frecuencia con la que Home Assistant consulta al router.",
+          "timeout": "Tiempo máximo para esperar la tabla de clientes del router. En redes con más de 20 dispositivos Wi-Fi suele tardar entre 10 y 25 s."
         }
       },
       "devices": {
@@ -41,6 +45,11 @@
           "scan_interval": "Intervalo de escaneo (segundos)",
           "timeout": "Tiempo de espera de solicitud (segundos)",
           "consider_home": "Período 'Consider Home' (segundos antes de marcar como ausente)"
+        },
+        "data_description": {
+          "scan_interval": "Frecuencia con la que Home Assistant consulta al router.",
+          "timeout": "Tiempo máximo para esperar la tabla de clientes del router. En redes con más de 20 dispositivos Wi-Fi suele tardar entre 10 y 25 s.",
+          "consider_home": "Segundos para mantener un dispositivo como en casa tras desconectarse, evitando oscilaciones cuando los móviles duermen."
         }
       }
     }

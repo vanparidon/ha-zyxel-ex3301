@@ -15,6 +15,11 @@ from homeassistant.const import (
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+)
 import voluptuous as vol
 
 from .api import ZyxelAuthError, ZyxelConnectionError, ZyxelRouterApi
@@ -37,11 +42,15 @@ STEP_USER_DATA_SCHEMA = vol.Schema(
         vol.Required(CONF_HOST, default=DEFAULT_HOST): cv.string,
         vol.Required(CONF_USERNAME, default=DEFAULT_USERNAME): cv.string,
         vol.Required(CONF_PASSWORD): cv.string,
-        vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): vol.All(
-            vol.Coerce(int), vol.Range(min=5, max=300)
+        vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): NumberSelector(
+            NumberSelectorConfig(
+                min=5, max=300, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="seconds"
+            )
         ),
-        vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): vol.All(
-            vol.Coerce(int), vol.Range(min=5, max=120)
+        vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): NumberSelector(
+            NumberSelectorConfig(
+                min=5, max=120, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="seconds"
+            )
         ),
     }
 )
@@ -77,8 +86,8 @@ class ZyxelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             host = user_input[CONF_HOST].strip()
             username = user_input[CONF_USERNAME].strip()
             password = user_input[CONF_PASSWORD]
-            scan_interval = user_input.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-            request_timeout = user_input.get(CONF_TIMEOUT, DEFAULT_TIMEOUT)
+            scan_interval = int(user_input.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
+            request_timeout = int(user_input.get(CONF_TIMEOUT, DEFAULT_TIMEOUT))
 
             await self.async_set_unique_id(host.lower())
             self._abort_if_unique_id_configured()
@@ -199,7 +208,11 @@ class ZyxelOptionsFlowHandler(config_entries.OptionsFlow):
     ) -> FlowResult:
         """Manage the options and device whitelist."""
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            cleaned_input = dict(user_input)
+            for key in (CONF_SCAN_INTERVAL, CONF_TIMEOUT, CONF_CONSIDER_HOME):
+                if key in cleaned_input and cleaned_input[key] is not None:
+                    cleaned_input[key] = int(cleaned_input[key])
+            return self.async_create_entry(title="", data=cleaned_input)
 
         options = self._config_entry.options
         scan_interval = options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
@@ -241,14 +254,20 @@ class ZyxelOptionsFlowHandler(config_entries.OptionsFlow):
                     CONF_TRACKED_DEVICES, default=valid_defaults
                 ): cv.multi_select(device_options),
                 vol.Optional(CONF_TRACK_NEW_DEVICES, default=track_new_devices): cv.boolean,
-                vol.Optional(CONF_SCAN_INTERVAL, default=scan_interval): vol.All(
-                    vol.Coerce(int), vol.Range(min=5, max=300)
+                vol.Optional(CONF_SCAN_INTERVAL, default=scan_interval): NumberSelector(
+                    NumberSelectorConfig(
+                        min=5, max=300, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="seconds"
+                    )
                 ),
-                vol.Optional(CONF_TIMEOUT, default=timeout): vol.All(
-                    vol.Coerce(int), vol.Range(min=5, max=120)
+                vol.Optional(CONF_TIMEOUT, default=timeout): NumberSelector(
+                    NumberSelectorConfig(
+                        min=5, max=120, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="seconds"
+                    )
                 ),
-                vol.Optional(CONF_CONSIDER_HOME, default=consider_home): vol.All(
-                    vol.Coerce(int), vol.Range(min=0, max=1800)
+                vol.Optional(CONF_CONSIDER_HOME, default=consider_home): NumberSelector(
+                    NumberSelectorConfig(
+                        min=0, max=1800, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="seconds"
+                    )
                 ),
             }
         )

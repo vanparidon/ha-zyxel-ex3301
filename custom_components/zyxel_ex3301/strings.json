@@ -10,6 +10,10 @@
           "password": "Password",
           "scan_interval": "Update interval (seconds)",
           "timeout": "Request timeout (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "How often Home Assistant polls the router.",
+          "timeout": "Maximum time to wait for the router to compile and return the host table. Busy networks with 20+ Wi-Fi clients take 10-25s."
         }
       },
       "devices": {
@@ -41,6 +45,11 @@
           "scan_interval": "Scan interval (seconds)",
           "timeout": "Request timeout (seconds)",
           "consider_home": "Consider Home period (seconds before marking offline)"
+        },
+        "data_description": {
+          "scan_interval": "How often Home Assistant polls the router.",
+          "timeout": "Maximum time to wait for the router to compile and return the host table. Busy networks with 20+ Wi-Fi clients take 10-25s.",
+          "consider_home": "Number of seconds to keep a device marked as home after it disconnects, preventing flapping when phones sleep."
         }
       }
     }
