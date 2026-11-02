@@ -8,7 +8,8 @@
           "host": "Router IP / Host",
           "username": "Username",
           "password": "Password",
-          "scan_interval": "Update interval (seconds)"
+          "scan_interval": "Update interval (seconds)",
+          "timeout": "Request timeout (seconds)"
         }
       },
       "devices": {
@@ -38,6 +39,7 @@
           "tracked_devices": "Devices to track",
           "track_new_devices": "Automatically track newly discovered devices",
           "scan_interval": "Scan interval (seconds)",
+          "timeout": "Request timeout (seconds)",
           "consider_home": "Consider Home period (seconds before marking offline)"
         }
       }

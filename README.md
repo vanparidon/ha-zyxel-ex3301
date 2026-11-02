@@ -91,9 +91,11 @@ A custom Home Assistant integration that interacts with the **Zyxel EX3301-T0** 
 ## 🔧 Options & Tuning
 
 Click **Configure** on the integration card at any time to adjust:
-- **Scan interval:** How frequently Home Assistant polls the router.
+- **Tracked devices:** Select or unselect specific devices to track.
+- **Scan interval:** How frequently Home Assistant polls the router (5s–300s).
+- **Request timeout:** Maximum duration (5s–120s, default 30s) to wait for router host table generation (helpful on busy networks with 20+ Wi-Fi clients).
 - **Consider Home period:** Number of seconds to keep a device marked as `home` after it goes inactive, preventing rapid on/off flapping for smartphones entering deep sleep.
-- **Only track currently active devices:** Toggle whether entities are created for all historical DHCP entries or only devices actively seen.
+- **Automatically track new devices:** Toggle whether entities are automatically created for newly discovered devices.
 
 ---
 

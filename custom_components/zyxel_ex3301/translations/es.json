@@ -8,7 +8,8 @@
           "host": "IP / Host del router",
           "username": "Usuario",
           "password": "Contraseña",
-          "scan_interval": "Intervalo de actualización (segundos)"
+          "scan_interval": "Intervalo de actualización (segundos)",
+          "timeout": "Tiempo de espera de solicitud (segundos)"
         }
       },
       "devices": {
@@ -38,6 +39,7 @@
           "tracked_devices": "Dispositivos a rastrear",
           "track_new_devices": "Rastrear automáticamente nuevos dispositivos descubiertos",
           "scan_interval": "Intervalo de escaneo (segundos)",
+          "timeout": "Tiempo de espera de solicitud (segundos)",
           "consider_home": "Período 'Consider Home' (segundos antes de marcar como ausente)"
         }
       }

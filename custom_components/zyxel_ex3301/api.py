@@ -109,6 +109,7 @@ class ZyxelRouterApi:
         host: str,
         username: str,
         password: str,
+        timeout: int = 30,
         session: aiohttp.ClientSession | None = None,
         loop: asyncio.AbstractEventLoop | None = None,
     ) -> None:
@@ -120,6 +121,7 @@ class ZyxelRouterApi:
             self.base_url = self.host
         self.username = username
         self.password = password
+        self.timeout = timeout
         self._external_session = session is not None
         self._session = session
         self._loop = loop or asyncio.get_event_loop()
@@ -273,9 +275,10 @@ class ZyxelRouterApi:
 
         return []
 
-    async def async_get_lanhosts(self) -> list[dict[str, Any]]:
+    async def async_get_lanhosts(self, timeout: float | None = None) -> list[dict[str, Any]]:
         """Fetch and decrypt the list of LAN and WLAN hosts."""
-        objects = await self._fetch_dal_objects("lanhosts", timeout=30)
+        effective_timeout = timeout if timeout is not None else self.timeout
+        objects = await self._fetch_dal_objects("lanhosts", timeout=effective_timeout)
         if objects and isinstance(objects, list):
             return objects[0].get("lanhosts", [])
         return []

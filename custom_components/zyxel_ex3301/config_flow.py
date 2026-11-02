@@ -5,7 +5,13 @@ import logging
 from typing import Any
 
 from homeassistant import config_entries
-from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_SCAN_INTERVAL, CONF_USERNAME
+from homeassistant.const import (
+    CONF_HOST,
+    CONF_PASSWORD,
+    CONF_SCAN_INTERVAL,
+    CONF_TIMEOUT,
+    CONF_USERNAME,
+)
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import config_validation as cv
@@ -19,6 +25,7 @@ from .const import (
     DEFAULT_CONSIDER_HOME,
     DEFAULT_HOST,
     DEFAULT_SCAN_INTERVAL,
+    DEFAULT_TIMEOUT,
     DEFAULT_USERNAME,
     DOMAIN,
 )
@@ -32,6 +39,9 @@ STEP_USER_DATA_SCHEMA = vol.Schema(
         vol.Required(CONF_PASSWORD): cv.string,
         vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): vol.All(
             vol.Coerce(int), vol.Range(min=5, max=300)
+        ),
+        vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): vol.All(
+            vol.Coerce(int), vol.Range(min=5, max=120)
         ),
     }
 )
@@ -68,6 +78,7 @@ class ZyxelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             username = user_input[CONF_USERNAME].strip()
             password = user_input[CONF_PASSWORD]
             scan_interval = user_input.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+            request_timeout = user_input.get(CONF_TIMEOUT, DEFAULT_TIMEOUT)
 
             await self.async_set_unique_id(host.lower())
             self._abort_if_unique_id_configured()
@@ -76,6 +87,7 @@ class ZyxelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 host=host,
                 username=username,
                 password=password,
+                timeout=request_timeout,
                 loop=self.hass.loop,
             )
 
@@ -100,6 +112,7 @@ class ZyxelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     CONF_USERNAME: username,
                     CONF_PASSWORD: password,
                     CONF_SCAN_INTERVAL: scan_interval,
+                    CONF_TIMEOUT: request_timeout,
                 }
                 return await self.async_step_devices()
 
@@ -190,6 +203,9 @@ class ZyxelOptionsFlowHandler(config_entries.OptionsFlow):
 
         options = self._config_entry.options
         scan_interval = options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+        timeout = options.get(
+            CONF_TIMEOUT, self._config_entry.data.get(CONF_TIMEOUT, DEFAULT_TIMEOUT)
+        )
         consider_home = options.get(CONF_CONSIDER_HOME, DEFAULT_CONSIDER_HOME)
         track_new_devices = options.get(CONF_TRACK_NEW_DEVICES, False)
         current_tracked = options.get(CONF_TRACKED_DEVICES, [])
@@ -227,6 +243,9 @@ class ZyxelOptionsFlowHandler(config_entries.OptionsFlow):
                 vol.Optional(CONF_TRACK_NEW_DEVICES, default=track_new_devices): cv.boolean,
                 vol.Optional(CONF_SCAN_INTERVAL, default=scan_interval): vol.All(
                     vol.Coerce(int), vol.Range(min=5, max=300)
+                ),
+                vol.Optional(CONF_TIMEOUT, default=timeout): vol.All(
+                    vol.Coerce(int), vol.Range(min=5, max=120)
                 ),
                 vol.Optional(CONF_CONSIDER_HOME, default=consider_home): vol.All(
                     vol.Coerce(int), vol.Range(min=0, max=1800)
