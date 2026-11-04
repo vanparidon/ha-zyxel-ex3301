@@ -23,6 +23,14 @@
           "tracked_devices": "Devices to track",
           "track_new_devices": "Automatically track newly discovered devices"
         }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate with Zyxel EX3301-T0",
+        "description": "The credentials for the router at {host} are no longer valid. Please enter updated credentials.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -31,7 +39,8 @@
       "unknown": "Unexpected error occurred."
     },
     "abort": {
-      "already_configured": "This Zyxel router is already configured."
+      "already_configured": "This Zyxel router is already configured.",
+      "reauth_successful": "Re-authentication was successful."
     }
   },
   "options": {

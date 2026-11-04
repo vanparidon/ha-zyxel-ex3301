@@ -57,15 +57,12 @@ A custom Home Assistant integration that interacts with the **Zyxel EX3301-T0** 
 ### Method 1: HACS (Recommended)
 
 1. Ensure [HACS](https://hacs.xyz/) is installed in your Home Assistant instance.
-2. In Home Assistant, go to **HACS** > **Integrations**.
-3. Click the three dots in the top-right corner and select **Custom repositories**.
-4. Paste the URL of this repository:
-   ```text
-   https://github.com/ignaci0/ha-zyxel-ex3301
-   ```
-5. Set the category to **Integration** and click **Add**.
-6. Find **Zyxel EX3301-T0 (Digi)** and click **Download**.
-7. Restart Home Assistant.
+2. In Home Assistant, navigate to **HACS** > **Integrations**.
+3. Click the **Explore & Download Repositories** button (or search bar) and search for **Zyxel EX3301-T0 (Digi)**.
+4. Click **Download** and restart Home Assistant.
+
+> [!NOTE]
+> If the integration is not yet indexed in the default HACS directory, you can add it as a custom repository: click the three vertical dots (⋮) in the top-right corner of HACS > **Custom repositories**, enter `https://github.com/ignaci0/ha-zyxel-ex3301`, select **Integration**, and click **Add**.
 
 ### Method 2: Manual Installation
 

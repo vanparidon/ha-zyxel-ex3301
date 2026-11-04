@@ -7,6 +7,7 @@ import logging
 from typing import Any
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -51,6 +52,21 @@ class ZyxelDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch all data from the router."""
+        # 1. Ensure active session exists before kicking off concurrent calls
+        try:
+            await self.api.async_ensure_login()
+        except ZyxelAuthError as err:
+            raise ConfigEntryAuthFailed(
+                f"Authentication failed on {self.api.base_url}: {err}"
+            ) from err
+        except ZyxelConnectionError as err:
+            raise UpdateFailed(
+                f"Communication error with {self.api.base_url}: {err}"
+            ) from err
+        except Exception as err:
+            raise UpdateFailed(f"Unexpected login error: {err}") from err
+
+        # 2. Concurrently fetch router data
         try:
             raw_hosts, status_obj, wan_objs, led_status = await asyncio.gather(
                 self.api.async_get_lanhosts(),
@@ -62,9 +78,14 @@ class ZyxelDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except Exception as err:
             raise UpdateFailed(f"Unexpected coordinator gather error: {err}") from err
 
+        # Check for authentication failures across all concurrent calls
+        for res in (raw_hosts, status_obj, wan_objs, led_status):
+            if isinstance(res, ZyxelAuthError):
+                raise ConfigEntryAuthFailed(
+                    f"Authentication failed on {self.api.base_url}: {res}"
+                ) from res
+
         if isinstance(raw_hosts, Exception):
-            if isinstance(raw_hosts, ZyxelAuthError):
-                raise UpdateFailed(f"Authentication failed on {self.api.base_url}: {raw_hosts}") from raw_hosts
             if isinstance(raw_hosts, ZyxelConnectionError):
                 raise UpdateFailed(f"Communication error with {self.api.base_url}: {raw_hosts}") from raw_hosts
             raise UpdateFailed(f"Failed to fetch lanhosts: {raw_hosts}") from raw_hosts

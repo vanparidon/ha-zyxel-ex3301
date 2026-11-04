@@ -1,6 +1,7 @@
 """Config flow and Options flow for Zyxel EX3301-T0 (Digi)."""
 from __future__ import annotations
 
+from collections.abc import Mapping
 import logging
 from typing import Any
 
@@ -167,6 +168,7 @@ class ZyxelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 },
                 options={
                     CONF_SCAN_INTERVAL: self._init_data[CONF_SCAN_INTERVAL],
+                    CONF_TIMEOUT: self._init_data.get(CONF_TIMEOUT, DEFAULT_TIMEOUT),
                     CONF_CONSIDER_HOME: DEFAULT_CONSIDER_HOME,
                     CONF_TRACKED_DEVICES: selected_devices,
                     CONF_TRACK_NEW_DEVICES: track_new,
@@ -185,6 +187,73 @@ class ZyxelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="devices",
             data_schema=schema,
+        )
+
+    async def async_step_reauth(
+        self, entry_data: Mapping[str, Any]
+    ) -> FlowResult:
+        """Handle reauthorization request from Home Assistant."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Handle re-authentication confirmation."""
+        errors: dict[str, str] = {}
+        reauth_entry = self._get_reauth_entry()
+
+        if user_input is not None:
+            username = user_input[CONF_USERNAME].strip()
+            password = user_input[CONF_PASSWORD]
+            host = reauth_entry.data[CONF_HOST]
+
+            api = ZyxelRouterApi(
+                host=host,
+                username=username,
+                password=password,
+                timeout=reauth_entry.options.get(
+                    CONF_TIMEOUT, reauth_entry.data.get(CONF_TIMEOUT, DEFAULT_TIMEOUT)
+                ),
+                loop=self.hass.loop,
+            )
+
+            try:
+                await api.async_login()
+                await api.async_logout()
+            except ZyxelAuthError:
+                errors["base"] = "invalid_auth"
+            except ZyxelConnectionError:
+                errors["base"] = "cannot_connect"
+            except Exception as err:  # pylint: disable=broad-except
+                _LOGGER.exception("Unexpected exception during reauth: %s", err)
+                errors["base"] = "unknown"
+            finally:
+                await api.async_close()
+
+            if not errors:
+                return self.async_update_reload_and_abort(
+                    reauth_entry,
+                    data_updates={
+                        CONF_USERNAME: username,
+                        CONF_PASSWORD: password,
+                    },
+                )
+
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_USERNAME,
+                    default=reauth_entry.data.get(CONF_USERNAME, DEFAULT_USERNAME),
+                ): cv.string,
+                vol.Required(CONF_PASSWORD): cv.string,
+            }
+        )
+
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"host": reauth_entry.data[CONF_HOST]},
         )
 
     @staticmethod

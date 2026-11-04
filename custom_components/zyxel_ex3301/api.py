@@ -214,6 +214,17 @@ class ZyxelRouterApi:
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:
             raise ZyxelConnectionError(f"Connection error to {self.base_url}: {err}") from err
 
+    @property
+    def is_authenticated(self) -> bool:
+        """Return True if an active session key exists."""
+        return self._session_key is not None
+
+    async def async_ensure_login(self) -> bool:
+        """Ensure an active session exists before executing requests."""
+        if not self._session_key:
+            return await self.async_login()
+        return True
+
     async def _fetch_dal_objects(self, oid: str, timeout: float = 10) -> list[dict[str, Any]]:
         """Fetch and decrypt DAL objects for a given OID with automatic re-auth.
 
