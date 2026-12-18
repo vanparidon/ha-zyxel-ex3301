@@ -95,6 +95,10 @@ async def async_setup_entry(
 class ZyxelDeviceTracker(CoordinatorEntity[ZyxelDataUpdateCoordinator], ScannerEntity):
     """Representation of a device tracked through Zyxel EX3301-T0."""
 
+    # Enabled by default (ScannerEntity defaults to disabled): new devices, such as
+    # guests' phones, must have a home/not_home state without someone enabling them.
+    _attr_entity_registry_enabled_default = True
+
     _attr_has_entity_name = True
     _attr_name = None
 
