@@ -263,6 +263,10 @@ class ZyxelRouterApi:
                     )
 
                 if isinstance(data, dict):
+                    if data.get("result") == "ZCFG_REQUEST_REJECT":
+                        # Some firmwares (e.g. Odido EX5601-T1) reject OIDs they don't
+                        # expose. That is not an expired session: don't re-login.
+                        raise ZyxelConnectionError(f"Router rejected oid={oid}: ZCFG_REQUEST_REJECT")
                     if data.get("result") not in ("ZCFG_SUCCESS", None):
                         raise ZyxelAuthError(f"Router returned error: {data.get('result')}")
                     objects = data.get("Object", [])

@@ -68,18 +68,26 @@ class ZyxelDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         # 2. Concurrently fetch router data
         try:
-            raw_hosts, status_obj, wan_objs, led_status = await asyncio.gather(
-                self.api.async_get_lanhosts(),
-                self.api.async_get_status(),
-                self.api.async_get_wan(),
-                self.api.async_get_led_status(),
-                return_exceptions=True,
-            )
+            # Sequential, not asyncio.gather: some firmwares reject parallel DAL
+            # requests in one session (ZCFG_REQUEST_REJECT).
+            results = []
+            for call in (
+                self.api.async_get_lanhosts,
+                self.api.async_get_status,
+                self.api.async_get_wan,
+                self.api.async_get_led_status,
+            ):
+                try:
+                    results.append(await call())
+                except Exception as call_err:  # noqa: BLE001 - mirrors return_exceptions=True
+                    results.append(call_err)
+            raw_hosts, status_obj, wan_objs, led_status = results
         except Exception as err:
             raise UpdateFailed(f"Unexpected coordinator gather error: {err}") from err
 
         # Check for authentication failures across all concurrent calls
-        for res in (raw_hosts, status_obj, wan_objs, led_status):
+        # Only the host table is essential; status/WAN/LED failures are logged below.
+        for res in (raw_hosts,):
             if isinstance(res, ZyxelAuthError):
                 raise ConfigEntryAuthFailed(
                     f"Authentication failed on {self.api.base_url}: {res}"
